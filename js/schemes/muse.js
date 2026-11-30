@@ -21,7 +21,8 @@ document.addEventListener('DOMContentLoaded', () => {
     mouseupHandler: function(event) {
       const deltaX = event.pageX - this.mouse.X;
       const deltaY = event.pageY - this.mouse.Y;
-      const clickingBlankPart = Math.hypot(deltaX, deltaY) < 20 && event.target.matches('.main');
+      // Clicking blank space no longer closes the sidebar; only the toggle button does.
+      const clickingBlankPart = Math.hypot(deltaX, deltaY) < 20 && event.target.matches('.main') && window.innerWidth < 992;
       // Fancybox has z-index property, but medium-zoom does not, so the sidebar will overlay the zoomed image.
       if (clickingBlankPart || event.target.matches('img.medium-zoom-image')) {
         this.hideSidebar();
@@ -32,6 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     showSidebar: function() {
       document.body.classList.add('sidebar-active');
+      try { sessionStorage.removeItem('sidebar-closed'); } catch (e) {}
       const animateAction = isRight ? 'fadeInRight' : 'fadeInLeft';
       document.querySelectorAll('.sidebar .animated').forEach((element, index) => {
         element.style.animationDelay = (100 * index) + 'ms';
@@ -44,6 +46,9 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     hideSidebar: function() {
       document.body.classList.remove('sidebar-active');
+      if (window.innerWidth >= 992) {
+        try { sessionStorage.setItem('sidebar-closed', '1'); } catch (e) {}
+      }
     }
   };
   if (CONFIG.sidebar.display !== 'remove') sidebarToggleMotion.init();
